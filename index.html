@@ -5058,6 +5058,22 @@
                             <div id="member-admin-settlement-view" class="hidden space-y-4"></div>
                         </div>
 
+                        <!-- General tier (Member Manager v1.7.7): granted by the Telegram verification bot to members of the community -->
+                        <div id="member-general" class="hidden rounded-lg border border-gray-700 bg-black/20 p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-white">General 등급</p>
+                                    <p id="member-general-text" class="mt-1 text-xs text-gray-400 leading-relaxed"></p>
+                                </div>
+                                <span id="member-general-badge" class="shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-md border"></span>
+                            </div>
+                            <button id="member-general-button" type="button" onclick="startGeneralVerification()"
+                                class="liquid-btn-smoke w-full h-11 px-4 border border-gray-600 hover:border-brand rounded-md text-sm font-bold text-white transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-telegram"></i>
+                                텔레그램으로 인증
+                            </button>
+                        </div>
+
                         <div id="member-subscription-actions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <button id="member-new-subscription-button" type="button" onclick="openSubscriptionForm('new')"
                                 class="liquid-btn-smoke sm:col-span-2 h-11 px-4 border border-gray-600 hover:border-brand rounded-md text-sm font-bold text-white transition-colors flex items-center justify-center gap-2">
@@ -7103,6 +7119,7 @@
         }
 
         const MEMBER_ERROR_MESSAGES = {
+            general_unavailable: 'General 인증을 준비하고 있습니다. 잠시 뒤 다시 시도해주세요.',
             admin_reauth_failed: '관리자 시리얼 재확인에 실패했습니다.',
             admin_required: '관리자 권한이 필요합니다.',
             approval_conflict: '회원정보가 신청 이후 변경되었습니다. User 탭과 신청 내역을 확인해주세요.',
@@ -7508,6 +7525,7 @@
         }
 
         function renderMemberProfile(profile) {
+            renderMemberGeneral(profile);
             document.getElementById('member-profile-username').textContent = profile.username || '-';
             document.getElementById('member-profile-grade').textContent = profile.grade || 'NONE';
             document.getElementById('member-profile-subscription').textContent = profile.subscription || 'NONE';
@@ -7591,6 +7609,69 @@
             closeSubscriptionForm();
             document.getElementById('member-payment-panel').classList.add('hidden');
             setMemberMessage('profile', '');
+        }
+
+        /* General tier: a member of the Telegram community, verified by the bot (it reads the member's own Telegram id). */
+        function renderMemberGeneral(profile) {
+            const box = document.getElementById('member-general');
+            const known = typeof profile.general === 'boolean' && profile.grade !== 'admin';
+            box.classList.toggle('hidden', !known);
+            if (!known) return;
+            const badge = document.getElementById('member-general-badge');
+            badge.textContent = profile.general ? 'ACTIVE' : '미인증';
+            badge.className = `shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-md border ${profile.general
+                ? 'border-green-800 text-green-300 bg-green-950/20'
+                : 'border-gray-700 text-gray-300 bg-black/20'}`;
+            document.getElementById('member-general-text').textContent = profile.general
+                ? '커뮤니티 방에 있는 동안 유지됩니다. 방을 나가면 해제됩니다.'
+                : '운영 커뮤니티(텔레그램 방)에 들어와 있으면 텔레그램 인증으로 General 등급을 받을 수 있습니다. 버튼을 누르고 텔레그램에서 시작(Start)을 누르세요.';
+            document.getElementById('member-general-button').classList.toggle('hidden', profile.general);
+        }
+
+        let generalWatch = null;
+        async function startGeneralVerification() {
+            const button = document.getElementById('member-general-button');
+            if (button.disabled) return;
+            // Opened at once (a window opened after waiting for the answer is blocked by browsers), pointed at the bot below.
+            const opened = window.open('about:blank', '_blank');
+            button.disabled = true;
+            try {
+                const result = await memberApi('general_link', { token: memberToken() });
+                if (!result.ok) throw new Error(result.error || 'server_error');
+                if (result.linked) {
+                    opened?.close();
+                    await refreshGeneralProfile();
+                    return;
+                }
+                if (opened) opened.location.href = result.url; else window.location.href = result.url;
+                setMemberMessage('profile', '텔레그램에서 시작(Start)을 누르세요. 승인되면 이 화면이 자동으로 바뀝니다. 링크는 30분 동안 유효합니다.', 'success');
+                clearInterval(generalWatch);
+                const until = Date.now() + 180000;
+                generalWatch = setInterval(async () => {
+                    if (Date.now() > until) { clearInterval(generalWatch); return; }
+                    if (await refreshGeneralProfile()) clearInterval(generalWatch);
+                }, 5000);
+            } catch (error) {
+                opened?.close();
+                if (error?.message === 'invalid_session') storeMemberToken('');
+                setMemberMessage('profile', memberErrorMessage(error));
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        /* Reads the profile again; true once General is active. */
+        async function refreshGeneralProfile() {
+            try {
+                const result = await memberApi('profile', { token: memberToken() });
+                if (!result.ok) return false;
+                cacheMemberProfile(result.profile);
+                renderMemberProfile(result.profile);
+                if (result.profile.general) setMemberMessage('profile', 'General 등급이 승인되었습니다.', 'success');
+                return result.profile.general === true;
+            } catch {
+                return false;
+            }
         }
 
         async function loadAdminRequests(force = false, silent = false) {
