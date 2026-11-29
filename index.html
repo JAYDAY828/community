@@ -4789,7 +4789,7 @@
                                 minlength="2" maxlength="30" required data-i18n-placeholder="member.register.username.placeholder"
                                 class="w-full h-11 px-3 bg-black/30 border border-gray-700 rounded-md text-sm text-white focus:outline-none focus:border-brand"
                                 placeholder="부평구금융인 커뮤니티에서 사용할 닉네임">
-                            <p class="mt-2 text-xs text-amber-300/80 leading-relaxed" data-i18n="member.register.username.help">웹사이트와 부평구금융인 커뮤니티에서 동일한 닉네임을 사용해 주세요. 닉네임이 다르면 가입자 확인이 지연될 수 있습니다.</p>
+                            <p class="mt-2 text-xs text-gray-400 leading-relaxed" data-i18n="member.register.username.help">웹사이트에서 쓰는 이름입니다. 커뮤니티 닉네임과 같게 쓰면 운영자가 알아보기 쉽습니다.</p>
                         </div>
                         <div class="rounded-lg border border-white/10 bg-black/20 p-4 space-y-3">
                             <div>
@@ -5062,11 +5062,18 @@
                         <div id="member-general" class="hidden rounded-lg border border-gray-700 bg-black/20 p-4 space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-white">General 등급</p>
+                                    <p class="text-sm font-bold text-white">General 등급 <span class="ml-1 text-xs font-semibold text-gray-400">커뮤니티 멤버 전용 · 무료</span></p>
                                     <p id="member-general-text" class="mt-1 text-xs text-gray-400 leading-relaxed"></p>
                                 </div>
                                 <span id="member-general-badge" class="shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-md border"></span>
                             </div>
+                            <ul class="space-y-1.5 text-xs text-gray-300 leading-relaxed">
+                                <li><b class="text-brand">PRO CHART</b> · 멀티 차트 레이아웃, 그리기 도구, 각종 인디케이터</li>
+                                <li><b class="text-white">Stablecoins</b> · USDT·USDC 등 스테이블코인 디페그 실시간 감시</li>
+                                <li><b class="text-white">Gaps</b> · 업비트·빗썸 김프와 펀딩비 현황</li>
+                                <li><b class="text-white">알림</b> · 각종 PC·모바일 알림 지원</li>
+                            </ul>
+                            <p id="member-general-note" class="text-[11px] text-gray-500 leading-relaxed"></p>
                             <button id="member-general-button" type="button" onclick="startGeneralVerification()"
                                 class="liquid-btn-smoke w-full h-11 px-4 border border-gray-600 hover:border-brand rounded-md text-sm font-bold text-white transition-colors flex items-center justify-center gap-2">
                                 <i class="fa-brands fa-telegram"></i>
@@ -5537,7 +5544,7 @@
             "header.mypage": { ko: "마이페이지", en: "My Page" },
             "member.register.username.label": { ko: "유저네임", en: "Username" },
             "member.register.username.placeholder": { ko: "부평구금융인 커뮤니티에서 사용할 닉네임", en: "Nickname to use in the Bupyeong Finance Community" },
-            "member.register.username.help": { ko: "웹사이트와 부평구금융인 커뮤니티에서 동일한 닉네임을 사용해 주세요. 닉네임이 다르면 가입자 확인이 지연될 수 있습니다.", en: "Use the same nickname on this website and in the Bupyeong Finance Community. A different nickname may delay membership verification." },
+            "member.register.username.help": { ko: "웹사이트에서 쓰는 이름입니다. 커뮤니티 닉네임과 같게 쓰면 운영자가 알아보기 쉽습니다.", en: "The name you use on this website. Using your community nickname helps the operator recognise you." },
             "member.register.access.title": { ko: "접속정보 수집 안내", en: "Access Information Notice" },
             "member.register.access.desc": { ko: "서비스 인증 및 부정 사용 방지를 위해 사용자명, 이용 프로그램 및 버전, PC 이름, IP 주소, MAC 주소, 기기 식별정보, 시리얼키 사용 기록과 접속 일시를 처리할 수 있습니다.", en: "For service authentication and misuse prevention, we may process your username, program and version, PC name, IP address, MAC address, device identifier, serial-key usage records, and access date and time." },
             "member.register.access.purpose": { ko: "이용 목적: 사용자 인증, 부정 사용 방지 및 보안 관리", en: "Purpose: user authentication, misuse prevention, and security management" },
@@ -7458,7 +7465,7 @@
                 document.getElementById('member-login-serial').value = serial;
                 document.getElementById('member-register-form').reset();
                 setMemberAuthTab('login');
-                setMemberMessage('auth', '회원가입이 완료되었습니다. 등록한 시리얼키로 로그인해주세요.', 'success');
+                setMemberMessage('auth', '회원가입이 완료되었습니다. 로그인한 뒤 마이페이지에서 텔레그램으로 인증하면 커뮤니티 멤버 전용 General 등급을 받을 수 있습니다.', 'success');
             } catch (error) {
                 setMemberMessage('auth', memberErrorMessage(error));
             } finally {
@@ -7623,8 +7630,11 @@
                 ? 'border-green-800 text-green-300 bg-green-950/20'
                 : 'border-gray-700 text-gray-300 bg-black/20'}`;
             document.getElementById('member-general-text').textContent = profile.general
-                ? '커뮤니티 방에 있는 동안 유지됩니다. 방을 나가면 해제됩니다.'
-                : '운영 커뮤니티(텔레그램 방)에 들어와 있으면 텔레그램 인증으로 General 등급을 받을 수 있습니다. 버튼을 누르고 텔레그램에서 시작(Start)을 누르세요.';
+                ? '커뮤니티 멤버로 확인되었습니다. 터미널에서 아래 기능을 쓸 수 있습니다.'
+                : '부평구금융인 텔레그램 커뮤니티 멤버에게 열리는 무료 등급입니다. 터미널에서 아래 기능을 쓸 수 있습니다.';
+            document.getElementById('member-general-note').textContent = profile.general
+                ? '커뮤니티 방에 있는 동안 유지되고, 방을 나가면 해제됩니다.'
+                : '버튼을 누르고 텔레그램에서 시작(Start)을 누르면 커뮤니티 참여를 확인해 바로 승인됩니다. 커뮤니티 방을 나가면 General 등급도 함께 해제됩니다.';
             document.getElementById('member-general-button').classList.toggle('hidden', profile.general);
         }
 
