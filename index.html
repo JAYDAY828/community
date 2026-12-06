@@ -230,9 +230,7 @@
 
         .home-service-icon--telegram { --service-rgb: 34, 158, 217; }
         .home-service-icon--tracker { --service-rgb: 245, 158, 11; }
-        .home-service-icon--tradingview {
-            --service-rgb: 20, 27, 43;
-        }
+        .home-service-icon--notice { --service-rgb: 252, 213, 53; }
         .home-service-icon--kakao { --service-rgb: 255, 232, 18; }
         .home-service-icon--youtube { --service-rgb: 239, 34, 39; }
 
@@ -1252,7 +1250,7 @@
 
                 <!-- Bento Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr">
-                    <!-- Telegram (Large: 강조됨 유지 + 중앙 정렬) -->
+                    <!-- Telegram community (Large: 강조됨 유지 + 중앙 정렬) -->
                     <a href="https://t.me/+_1EVjnyCr-FhNjE1" target="_blank"
                         class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform group cursor-pointer col-span-1 md:col-span-2 lg:col-span-2 relative overflow-hidden h-full flex flex-col justify-center">
                         <div
@@ -1266,10 +1264,8 @@
                             </div>
                             <div>
                                 <!-- 큰 폰트 (text-lg) 유지 -->
-                                <h3 class="text-lg font-bold text-white group-hover:text-[#229ED9] transition-colors mb-1"
+                                <h3 class="text-xl font-bold text-white group-hover:text-[#229ED9] transition-colors"
                                     data-i18n="grid.tele.title">공식 텔레그램 채널</h3>
-                                <p class="text-sm text-gray-400 leading-snug" data-i18n="grid.tele.desc">공지사항, 업데이트, 실시간
-                                    문의 및 커뮤니티</p>
                             </div>
                         </div>
                     </a>
@@ -1286,17 +1282,17 @@
                         <p class="text-xs text-gray-400" data-i18n="grid.terminal.desc">프로차트 · 스크리너 · 모바일 지원</p>
                     </a>
 
-                    <!-- TradingView -->
-                    <a href="https://kr.tradingview.com/script/2f5pifia/" target="_blank"
+                    <!-- Notice channel -->
+                    <a href="https://t.me/bf_notice" target="_blank" rel="noopener noreferrer"
                         class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform group cursor-pointer">
                         <div class="flex items-center gap-4 mb-3">
-                            <div class="home-service-icon home-service-icon--tradingview">
-                                <img src="https://static.tradingview.com/static/images/favicon.ico"
-                                    class="relative z-10 w-9 h-9 object-contain" alt="TradingView">
+                            <div class="home-service-icon home-service-icon--notice">
+                                <img src="assets/brand/bf-header-transparent.png"
+                                    class="relative z-10 w-10 h-10 object-contain" alt="BF">
                             </div>
-                            <h3 class="font-bold text-white" data-i18n="grid.tradingview.title">TradingView 지표</h3>
+                            <h3 class="font-bold text-white" data-i18n="grid.notice.title">공지사항</h3>
                         </div>
-                        <p class="text-xs text-gray-400" data-i18n="grid.tradingview.desc">Crypto Detector 전용 인디케이터 & 얼러트</p>
+                        <p class="text-xs text-gray-400" data-i18n="grid.notice.desc">업데이트 · 릴리즈 노트</p>
                     </a>
 
                     <!-- Kakao -->
@@ -5585,12 +5581,10 @@
             "video.title": { ko: "실전 매매 영상", en: "Live trading video" },
 
             // Grid Items
-            "grid.tele.title": { ko: "공식 텔레그램 채널", en: "Official Telegram" },
-            "grid.tele.desc": { ko: "공지사항, 업데이트, 실시간 문의 및 커뮤니티", en: "Announcements, Updates, Inquiry & Community" },
-            "grid.terminal.title": { ko: "Terminal", en: "Terminal" },
+            "grid.tele.title": { ko: "공식 텔레그램 채널", en: "Official Telegram" },            "grid.terminal.title": { ko: "Terminal", en: "Terminal" },
             "grid.terminal.desc": { ko: "프로차트 · 스크리너 · 모바일 지원", en: "Pro chart · screener · mobile" },
-            "grid.tradingview.title": { ko: "TradingView 지표", en: "TradingView Indicator" },
-            "grid.tradingview.desc": { ko: "Crypto Detector 전용 인디케이터 & 얼러트", en: "Crypto Detector indicator & alerts" },
+            "grid.notice.title": { ko: "공지사항", en: "Announcements" },
+            "grid.notice.desc": { ko: "업데이트 · 릴리즈 노트", en: "Updates · release notes" },
             "grid.kakao.title": { ko: "카카오톡 1:1 문의", en: "KakaoTalk Support" },
             "grid.kakao.desc": { ko: "부평구금융인 오픈 채팅방", en: "1:1 Open Chat Inquiry" },
             "grid.youtube.title": { ko: "YouTube 채널", en: "YouTube Channel" },
