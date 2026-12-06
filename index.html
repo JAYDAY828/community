@@ -791,7 +791,7 @@
             background: #6b7280;
         }
     </style>
-    <link rel="stylesheet" href="./assets/toolkit-overview.css?v=7.0.0">
+    <link rel="stylesheet" href="./assets/toolkit-overview.css?v=7.1.0">
     <style id="settlement-styles">
 /* Settlement workspace: one period, one view, exact records on demand. */
 #member-modal:has(#member-profile-view:not(.hidden) #member-admin-panel:not(.hidden) #member-admin-settlement-view:not(.hidden)) .member-dialog-surface { max-width:1080px; }
@@ -1117,7 +1117,7 @@
                         class="nav-btn w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all group"
                         data-id="sponsorship">
                         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m5 0h1"/></svg>
-                        <span data-i18n="nav.sponsor">후원 플랜</span>
+                        <span data-i18n="nav.sponsor">플랜</span>
                     </button>
                     <button onclick="activate('terms')"
                         class="nav-btn w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all group"
@@ -1213,18 +1213,7 @@
             <!-- SECTION 1: HOME (Dashboard) -->
             <section id="home" class="guide-section fade-in">
                 <!-- Hero Section -->
-                <div class="text-center mb-16 py-14 relative">
-
-                    <div
-                        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-green/10 border border-accent-green/20 text-accent-green text-xs font-bold mb-6 shadow-[0_0_10px_rgba(14,203,129,0.2)]">
-                        <span class="relative flex h-2 w-2">
-                            <span
-                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-green opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-green"></span>
-                        </span>
-                        <span data-i18n="hero.status" class="tracking-wide">SYSTEM OPERATIONAL</span>
-                    </div>
-
+                <div class="text-center mb-16 pt-10 pb-14 relative">
                     <h2 class="text-5xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400 tracking-tight mb-6 leading-tight"
                         data-i18n="hero.title">
                         BUILT FOR <span
@@ -1241,10 +1230,10 @@
                             <i class="fa-solid fa-circle-play text-lg" aria-hidden="true"></i>
                             <span data-i18n="btn.explore">알아보기</span>
                         </button>
-                        <a href="https://t.me/+_1EVjnyCr-FhNjE1" target="_blank"
+                        <button type="button" onclick="activate('sponsorship')"
                             class="liquid-btn-smoke px-8 py-3.5 text-white font-bold rounded-xl transition-colors flex items-center gap-2">
-                            <i class="fa-brands fa-telegram text-xl"></i> <span data-i18n="btn.telegram">텔레그램</span>
-                        </a>
+                            <span data-i18n="btn.plans">플랜 탐색</span> <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -4548,22 +4537,166 @@
                     </div>
             </section>
 
-            <!-- SECTION: SPONSORSHIP -->
+            <!-- SECTION: SPONSORSHIP (plans) -->
             <section id="sponsorship" class="guide-section hidden content-body">
                 <div class="section-document">
-                    <!-- Title Header -->
-                    <div class="flex items-center gap-3 mb-6 border-b border-gray-800 pb-6">
-                        <span class="badge text-accent-red border-accent-red/50"
-                            data-i18n="sponsor.badge">Support</span>
-                        <div>
-                            <h1 class="text-2xl font-bold text-white mb-1" data-i18n="sponsor.title">후원 플랜</h1>
-                            <p class="text-sm text-gray-400" data-i18n="sponsor.desc">서버 유지 및 기능 개발을 위한 후원 플랜 안내입니다.
-                            </p>
+                    <div class="toolkit-overview flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-4 pb-8">
+                        <header class="overview-header !p-0">
+                            <h1 class="!m-0" data-i18n="plan.title">모든 플랜 탐색</h1>
+                        </header>
+                        <button type="button" onclick="openMemberModal(memberToken() ? 'profile' : 'register')"
+                            class="liquid-btn-white px-7 py-3 rounded-xl font-extrabold shrink-0"><span data-i18n="plan.start">시작하기</span></button>
+                    </div>
+
+                    <!-- Term switch: prices are drawn by renderPlanPrices() -->
+                    <div class="flex justify-center mb-8">
+                        <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10" role="group" aria-label="Plan term">
+                            <button type="button" data-plan-term="1" class="plan-term px-3 sm:px-6 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-colors"><span data-i18n="plan.term.1">1개월</span></button>
+                            <button type="button" data-plan-term="3" class="plan-term px-3 sm:px-6 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-colors"><span data-i18n="plan.term.3">3개월</span></button>
+                            <button type="button" data-plan-term="12" class="plan-term px-3 sm:px-6 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-colors"><span data-i18n="plan.term.12">12개월</span> <span class="ml-1 hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-brand text-black" data-i18n="plan.term.save">최대 31% 절약</span></button>
+                            <span class="w-px my-1.5 mx-1 bg-white/10" aria-hidden="true"></span>
+                            <button type="button" data-plan-term="life" class="plan-term plan-term--life px-3 sm:px-6 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-colors">Lifetime <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded border border-brand/50 text-brand">Pro</span></button>
+                        </div>
+                    </div>
+
+                    <!-- Plan comparison: the three columns share rows (subgrid) so name, price and features line up -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 rounded-2xl border border-gray-700 overflow-hidden mb-12 bg-[#141414]/60">
+                        <div class="plan-col relative p-6 grid" style="grid-row: span 3; grid-template-rows: subgrid; row-gap: 0">
+                            <div class="pb-5">
+                                <h3 class="text-xl font-bold text-white !mt-0 !mb-1">General</h3>
+                                <p class="text-xs font-semibold text-gray-400 !m-0" data-i18n="plan.general.tag">커뮤니티 멤버 무료</p>
+                                <p class="text-xs text-gray-500 !mt-1 !mb-0" data-i18n="plan.general.desc">텔레그램 커뮤니티 멤버에게 제공되는 멀티 차트 터미널</p>
+                            </div>
+                            <div class="pb-5 mb-5 border-b border-gray-800"><div class="plan-price h-[76px]" data-plan-price="general"></div></div>
+                            <div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.general.g0">Terminal</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l0">여러 종목을 한 화면에 보는 멀티 차트</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l1">무제한 드로잉 · 다양한 인디케이터</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l2">주요 지수 · 금리 · 환율 차트</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l3">바이낸스 포지션 연동</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l4">PC · 모바일 기기 지원</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g0.l5">미결제약정 · 호가 · 청산 데이터</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.general.g1">Crypto Detector</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g1.l0">급등락 종목을 잡아내는 초정밀 시세 감지</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g1.l1">조건검색 · 종목 포착 음성 알림</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g1.l2">스크리너 · 옵션 · 마켓 데이터 대시보드</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g1.l3">모바일 기기 알림 지원</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.general.g2">Pro</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.general.g2.l0">Order Toolkit · Trades · Order Book</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plan-col relative p-6 grid lg:border-l border-t lg:border-t-0 border-gray-800" style="grid-row: span 3; grid-template-rows: subgrid; row-gap: 0">
+                            <div class="pb-5">
+                                <h3 class="text-xl font-bold text-white !mt-0 !mb-1">Essential</h3>
+                                <p class="text-xs font-semibold text-gray-400 !m-0" data-i18n="plan.essential.tag">Detector 중심 유틸리티</p>
+                                <p class="text-xs text-gray-500 !mt-1 !mb-0" data-i18n="plan.essential.desc">시장을 놓치지 않는 감시 · 알림 · 차트 도구</p>
+                            </div>
+                            <div class="pb-5 mb-5 border-b border-gray-800"><div class="plan-price h-[76px]" data-plan-price="essential"></div></div>
+                            <div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.essential.g0">Crypto Detector</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g0.l0">급등락 종목을 잡아내는 초정밀 시세 감지</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g0.l1">조건검색 · 내 매매 기준에 맞춘 필터링</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g0.l2">종목 포착 음성 알림 (TTS)</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g0.l3">뉴스 · 상장 알림</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g0.l4">모바일 기기 알림 지원</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.essential.g1">통합 대시보드</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g1.l0">스크리너 · 옵션 · 마켓 데이터</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.essential.g2">Terminal</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g2.l0">멀티 차트 · 무제한 드로잉 · 인디케이터</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g2.l1">바이낸스 포지션 연동</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g2.l2">PC · 모바일 기기 지원</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g2.l3">미결제약정 · 호가 · 청산 데이터</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.essential.g3">Binance Manager</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g3.l0">바이낸스 웹 전용 간편 주문 익스텐션</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g3.l1">실시간 차트 · 매매일지</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.essential.g4">Pro</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g4.l0">Order Toolkit · 독자 주문 알고리즘</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-600"><i class="fa-solid fa-xmark text-gray-700 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.essential.g4.l1">Trades · Order Book 필터링 알고리즘</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plan-col is-pro relative p-6 grid lg:border-l border-t lg:border-t-0 border-gray-800 bg-brand/[0.04]" style="grid-row: span 3; grid-template-rows: subgrid; row-gap: 0">
+                            <span class="absolute top-4 right-4 bg-brand text-black text-[10px] font-black px-2.5 py-1 rounded-full tracking-wide" data-i18n="sponsor.card.popular">MOST POPULAR</span>
+                            <div class="pb-5">
+                                <h3 class="text-xl font-bold text-white !mt-0 !mb-1">Pro</h3>
+                                <p class="text-xs font-semibold text-brand !m-0" data-i18n="plan.pro.tag">통합 트레이딩 대시보드</p>
+                                <p class="text-xs text-gray-500 !mt-1 !mb-0" data-i18n="plan.pro.desc">모든 기능을 포함한 리얼타임 · 안정성 지향 프로 트레이더용 대시보드</p>
+                            </div>
+                            <div class="pb-5 mb-5 border-b border-gray-800"><div class="plan-price h-[76px]" data-plan-price="pro"></div></div>
+                            <div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.pro.g0">Essential +</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g0.l0">시세 감지 · 멀티 차트 · 간편주문 모두 포함</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.pro.g1">Order Toolkit</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g1.l0">BBO EXTREME · 극한의 평단 세팅을 위한 독자 알고리즘</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g1.l1">고빈도 환경 대응 주문 알고리즘</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g1.l2">원웨이 · 헤지 모드 다양한 주문 편의 기능</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g1.l3">단축키 주문 지원</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.pro.g2">Trades · Order Book</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g2.l0">리얼타임 데이터 실전 판단용 필터링 알고리즘</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.pro.g3">통합 대시보드 +</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g3.l0">종목 리스트 · 시세 · 차트 트레이드 화면</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g3.l1">기간별 손익 · 수수료 · 일별 누적 성과</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g3.l2">포지션별 진입 · 청산 내역과 차트 체결 위치</span></li>
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g3.l3">USDT 원클릭 Earn · 자금 이동</span></li>
+                                    </ul>
+                                </div>
+                                <div class="mb-5">
+                                    <p class="text-xs font-bold text-white !mb-2.5 !mt-0" data-i18n="plan.pro.g4">Performance</p>
+                                    <ul class="space-y-2 text-[13px] !m-0 !p-0 list-none">
+                                    <li class="flex items-start gap-2.5 text-gray-200"><i class="fa-solid fa-check text-gray-300 text-[11px] mt-1 w-3" aria-hidden="true"></i><span data-i18n="plan.pro.g4.l0">최저 지연 · 안정성 중심 설계</span></li>
+                                    </ul>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- 0. Sponsorship Disclaimer (Box 1: 여백 및 정렬 수정) -->
-                    <div class="liquid-card bg-[#232323]/60 border border-gray-600/30 rounded-lg p-6 mb-8">
+                    <div class="liquid-card bg-[#232323]/60 border border-gray-600/30 rounded-lg p-6">
                         <h2 class="text-white font-bold text-sm mb-4 !mt-0 flex items-center gap-2">
                             <i class="fa-solid fa-circle-info text-blue-400"></i> <span data-i18n="sponsor.box.title">후원
                                 운영 안내</span>
@@ -4583,137 +4716,6 @@
                             </ul>
                         </div>
                     </div>
-
-                    <!-- 1. Pricing Cards (Grid Layout) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-
-                        <!-- Left Card: Crypto Detector Lite -->
-                        <div
-                            class="liquid-card bg-[#1b1b1b]/40 rounded-xl border border-gray-700 p-6 flex flex-col relative transition-all duration-300 hover:border-gray-500 hover:shadow-lg hover:-translate-y-1">
-                            <div class="mb-6">
-                                <h3 class="text-xl font-bold text-white !mt-0 mb-1"
-                                    data-i18n="sponsor.card.crypto.title">Crypto Detector Lite</h3>
-                                <p class="text-xs text-gray-500" data-i18n="sponsor.card.crypto.desc">Detector + Binance 자동호가 익스텐션 제공
-                                </p>
-                            </div>
-
-                            <div class="flex-1 space-y-0">
-                                <!-- 30일 (기준가) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.30days">1개월 이용</span>
-                                    <span class="font-mono font-bold text-white">30 USDT</span>
-                                </div>
-                                <!-- 90일 (할인) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.90days">3개월 이용</span>
-                                    <div class="text-right">
-                                        <span class="text-xs text-gray-600 line-through mr-1.5">90 USDT</span>
-                                        <span class="font-mono font-bold text-white">75 USDT</span>
-                                    </div>
-                                </div>
-                                <!-- 1년 (할인) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.1year">12개월 이용</span>
-                                    <div class="text-right">
-                                        <span class="text-xs text-gray-600 line-through mr-1.5">360 USDT</span>
-                                        <span class="font-mono font-bold text-white">250 USDT</span>
-                                    </div>
-                                </div>
-                                <!-- 기업용 옵션 -->
-                                <div class="flex justify-between items-center py-4 opacity-60">
-                                    <span class="text-gray-400 text-xs"
-                                        data-i18n="sponsor.card.crypto.enterprise.label">Source Code License & 기술
-                                        이전</span>
-                                    <span class="text-gray-400 text-xs"
-                                        data-i18n="sponsor.card.crypto.enterprise.value">별도 문의</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Card: All-in-One Toolkit -->
-                        <div
-                            class="liquid-card bg-[#1b1b1b]/40 rounded-xl border border-brand/60 p-6 flex flex-col relative shadow-[0_0_25px_rgba(252,213,53,0.08)] transition-all duration-300 hover:shadow-[0_0_40px_rgba(252,213,53,0.3)] hover:-translate-y-1">
-                            <!-- Badge -->
-                            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-brand text-black text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wide shadow-lg shadow-brand/20"
-                                data-i18n="sponsor.card.popular">
-                                Most Popular
-                            </div>
-
-                            <div class="mb-6 mt-2">
-                                <h3 class="text-xl font-bold text-white !mt-0 mb-1" data-i18n="sponsor.card.all.title">
-                                    All-in-One Toolkit</h3>
-                                <p class="text-xs text-brand/80" data-i18n="sponsor.card.all.desc">레퍼럴 가입시 무료 ( 페이백
-                                    OK!
-                                    하단 안내 참고 )</p>
-                            </div>
-
-                            <div class="flex-1 space-y-0">
-                                <!-- 30일 (기준가) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.30days">1개월 이용</span>
-                                    <span class="font-mono font-bold text-white">45 USDT</span>
-                                </div>
-                                <!-- 90일 (할인) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.90days">3개월 이용</span>
-                                    <div class="text-right">
-                                        <span class="text-xs text-gray-600 line-through mr-1.5">135 USDT</span>
-                                        <span class="font-mono font-bold text-white">110 USDT</span>
-                                    </div>
-                                </div>
-                                <!-- 1년 (할인) -->
-                                <div class="flex justify-between items-center py-4 border-b border-gray-800/50">
-                                    <span class="text-gray-300 text-sm" data-i18n="price.1year">12개월 이용</span>
-                                    <div class="text-right">
-                                        <span class="text-xs text-gray-600 line-through mr-1.5">540 USDT</span>
-                                        <span class="font-mono font-bold text-white">400 USDT</span>
-                                    </div>
-                                </div>
-                                <!-- 무제한 옵션 -->
-                                <div class="flex justify-between items-center py-4">
-                                    <span class="text-brand font-bold text-sm" data-i18n="price.lifetime">무제한
-                                        (Lifetime)</span>
-                                    <span class="font-mono font-bold text-brand text-lg">1,000 USDT</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. USDT Notice (Box 3: Flex 리스트로 정렬 완벽 수정) -->
-                    <div class="liquid-card bg-red-900/10 border border-red-900/30 rounded-xl p-6">
-                        <h3 class="text-accent-red font-bold text-sm mb-4 !mt-0 flex items-center gap-2">
-                            <i class="fa-solid fa-circle-exclamation"></i> <span data-i18n="sponsor.usdt.title">결제 및 전송
-                                유의사항</span>
-                        </h3>
-                        <ul class="list-none space-y-2.5 !m-0 !p-0 text-xs text-gray-400">
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-accent-red mt-1 text-[0.6rem] flex-shrink-0">●</span>
-                                <span data-i18n="sponsor.usdt.item1">결제 화면에 표시된 <strong>자산 종류, 네트워크, 입금 주소 및 결제 금액</strong>을
-                                    반드시 확인한 후 전송해 주세요.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-accent-red mt-1 text-[0.6rem] flex-shrink-0">●</span>
-                                <span data-i18n="sponsor.usdt.item2">잘못된 주소·자산·네트워크로 전송한 경우 거래를 취소하거나 자산을 복구하기
-                                    어려우며, 운영자가 복구를 보장할 수 없습니다.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-accent-red mt-1 text-[0.6rem] flex-shrink-0">●</span>
-                                <span data-i18n="sponsor.usdt.item3">국내외 거래소 이용 시 트래블룰 등 거래소 정책에 따라 출금 또는 입금이 제한될 수
-                                    있습니다.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-accent-red mt-1 text-[0.6rem] flex-shrink-0">●</span>
-                                <span data-i18n="sponsor.usdt.item4">전송 수수료는 결제자 부담이며, 실제 입금액이 결제 금액에 미달하면 플랜 활성화가
-                                    지연되거나 추가 전송이 필요할 수 있습니다.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-accent-red mt-1 text-[0.6rem] flex-shrink-0">●</span>
-                                <span data-i18n="sponsor.usdt.item5">블록체인에서 완료된 전송은 일반적으로 취소할 수 없습니다. 환불은 서비스 이용약관과
-                                    관계 법령에 따라 처리됩니다.</span>
-                            </li>
-                        </ul>
-                    </div>
-
                 </div>
             </section>
 
@@ -5064,11 +5066,9 @@
                                 <span id="member-general-badge" class="shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-md border"></span>
                             </div>
                             <ul class="space-y-1.5 text-xs text-gray-300 leading-relaxed">
-                                <li><b class="text-brand">PRO CHART</b> · 멀티 차트 레이아웃, 그리기 도구, 각종 인디케이터</li>
+                                <li><b class="text-brand">Terminal</b> · 멀티 차트, 무제한 드로잉, 다양한 인디케이터</li>
                                 <li><b class="text-white">Index</b> · 주요 지수·금리·환율 차트</li>
-                                <li><b class="text-white">Stablecoins</b> · USDT·USDC 등 스테이블코인 디페그 실시간 감시</li>
-                                <li><b class="text-white">Arbitrage</b> · 거래소 간 가격 차이와 펀딩비 실시간 비교</li>
-                                <li><b class="text-white">알림</b> · 각종 PC·모바일 알림 지원</li>
+                                <li><b class="text-white">Binance</b> · 바이낸스 포지션 연동</li>
                             </ul>
                             <p id="member-general-note" class="text-[11px] text-gray-500 leading-relaxed"></p>
                             <button id="member-general-button" type="button" onclick="startGeneralVerification()"
@@ -5556,7 +5556,7 @@
             "nav.dashboard": { ko: "Dashboard", en: "Dashboard" },
             "nav.home": { ko: "Home", en: "Home" },
             "nav.shortcuts": { ko: "바로가기", en: "Quick Links" },
-            "nav.sponsor": { ko: "후원 플랜", en: "Sponsorship" },
+            "nav.sponsor": { ko: "플랜", en: "Plans" },
             "nav.terms": { ko: "이용약관", en: "Terms of Service" },
             "nav.faq": { ko: "자주 묻는 질문", en: "FAQ" },
             "nav.tools": { ko: "Setup & Tools", en: "Setup & Tools" },
@@ -5570,14 +5570,13 @@
             "nav.toc": { ko: "On This Page", en: "On This Page" },
 
             // Hero Section
-            "hero.status": { ko: "SYSTEM OPERATIONAL", en: "SYSTEM OPERATIONAL" },
             "hero.title": { ko: "BUILT FOR <span class='text-brand'>TRADERS</span>.", en: "BUILT FOR <span class='text-brand'>TRADERS</span>." },
             "hero.desc": {
                 ko: "전문 트레이더 기준으로 설계된 실전 툴킷.<br>실시간 데이터 제공, 시세 감지, 고빈도 마켓메이킹 환경 대응까지.",
                 en: "Practical toolkit designed for professional traders.<br>Real-time data, signal detection, and high-frequency market-making environments—all covered."
             },
             "btn.explore": { ko: "알아보기", en: "Explore" },
-            "btn.telegram": { ko: "텔레그램", en: "Telegram" },
+            "btn.plans": { ko: "플랜 탐색", en: "Explore plans" },
             "video.title": { ko: "실전 매매 영상", en: "Live trading video" },
 
             // Grid Items
@@ -6414,32 +6413,74 @@
             "tr.trouble.item3.body": { ko: "프로그램 폴더 내 <code>SFX</code> 폴더에 <code>liq.wav</code> 파일이 존재하는지, 윈도우 볼륨 믹서 설정을 확인하세요.", en: "Check that <code>liq.wav</code> exists in the <code>SFX</code> folder and verify Windows volume mixer settings." },
 
             // Sponsorship
-            "sponsor.badge": { ko: "Support", en: "Support" },
-            "sponsor.title": { ko: "후원 플랜", en: "Sponsorship Plans" },
-            "sponsor.desc": { ko: "서버 유지 및 기능 개발을 위한 후원 플랜 안내입니다.", en: "Sponsorship plans for server maintenance and feature development." },
             "sponsor.box.title": { ko: "후원 운영 안내", en: "Sponsorship Policy" },
             "sponsor.box.text": { ko: "본 프로젝트는 <strong>이용자의 후원</strong>으로 운영됩니다.", en: "This project is operated by <strong>user sponsorship</strong>." },
             "sponsor.notice.body1": { ko: "부평구금융인 Trading API 프로젝트는 안정적인 서비스 제공과 지속적인 기능 개선을 위해 <strong>이용자의 후원</strong>으로 운영되고 있습니다.", en: "The 부평구금융인 Trading API project is run through <strong>user sponsorship</strong> to provide stable service and continuous improvements." },
             "sponsor.notice.item1": { ko: "후원금은 서버 유지보수, 시스템 안정성 향상, 신규 기능 개발 등에 사용됩니다.", en: "Sponsorship funds are used for server maintenance, system stability, and new feature development." },
             "sponsor.notice.item2": { ko: "선택한 후원 플랜에 따라 일부 기능과 이용 기간이 제공됩니다.", en: "Features and access periods are provided according to the selected sponsorship plan." },
             "sponsor.notice.item3": { ko: "플랜 선택과 결제는 마이페이지에서 진행할 수 있으며, 결제 확인 후 해당 플랜이 활성화됩니다.", en: "You can select and pay for a plan in My Page. The plan is activated after payment is confirmed." },
-            "sponsor.card.crypto.title": { ko: "Crypto Detector Lite", en: "Crypto Detector Lite" },
-            "sponsor.card.crypto.desc": { ko: "Detector + Binance 자동호가 익스텐션 제공", en: "Includes Detector + Binance BBO extension" },
-            "sponsor.card.crypto.enterprise.label": { ko: "Source Code License &amp; 기술 이전", en: "Source Code License &amp; Technology Transfer" },
-            "sponsor.card.crypto.enterprise.value": { ko: "별도 문의", en: "Inquire separately" },
-            "sponsor.card.all.title": { ko: "All-in-One Toolkit", en: "All-in-One Toolkit" },
-            "sponsor.card.all.desc": { ko: "전문 트레이더를 위한 모든 핵심 기능이 통합 제공되는 올인원 솔루션", en: "All-in-one solution providing all core features for professional traders" },
             "sponsor.card.popular": { ko: "Most Popular", en: "Most Popular" },
-            "sponsor.usdt.title": { ko: "결제 및 전송 유의사항", en: "Payment and Transfer Notes" },
-            "sponsor.usdt.item1": { ko: "결제 화면에 표시된 <strong>자산 종류, 네트워크, 입금 주소 및 결제 금액</strong>을 반드시 확인한 후 전송해 주세요.", en: "Before sending, verify the <strong>asset, network, deposit address, and payment amount</strong> shown on the payment screen." },
-            "sponsor.usdt.item2": { ko: "잘못된 주소·자산·네트워크로 전송한 경우 거래를 취소하거나 자산을 복구하기 어려우며, 운영자가 복구를 보장할 수 없습니다.", en: "Transfers sent to the wrong address, with the wrong asset, or over the wrong network may be difficult to cancel or recover, and recovery cannot be guaranteed by the operator." },
-            "sponsor.usdt.item3": { ko: "국내외 거래소 이용 시 트래블룰 등 거래소 정책에 따라 출금 또는 입금이 제한될 수 있습니다.", en: "Deposits or withdrawals may be restricted under exchange policies, including Travel Rule requirements." },
-            "sponsor.usdt.item4": { ko: "전송 수수료는 결제자 부담이며, 실제 입금액이 결제 금액에 미달하면 플랜 활성화가 지연되거나 추가 전송이 필요할 수 있습니다.", en: "Transfer fees are paid by the payer. If the received amount is below the payment amount, plan activation may be delayed or an additional transfer may be required." },
-            "sponsor.usdt.item5": { ko: "블록체인에서 완료된 전송은 일반적으로 취소할 수 없습니다. 환불은 서비스 이용약관과 관계 법령에 따라 처리됩니다.", en: "Completed blockchain transfers generally cannot be canceled. Refunds are handled under the Terms of Service and applicable law." },
-            "price.30days": { ko: "1개월 이용", en: "1 Month Access" },
-            "price.90days": { ko: "3개월 이용", en: "3 Months Access" },
-            "price.1year": { ko: "12개월 이용", en: "12 Months Access" },
-            "price.lifetime": { ko: "무제한 (Lifetime)", en: "Lifetime Access" },
+            "plan.general.g0": { ko: "Terminal", en: "Terminal" },
+            "plan.general.g0.l0": { ko: "여러 종목을 한 화면에 보는 멀티 차트", en: "Multi-chart: many symbols on one screen" },
+            "plan.general.g0.l1": { ko: "무제한 드로잉 · 다양한 인디케이터", en: "Unlimited drawings · rich indicators" },
+            "plan.general.g0.l2": { ko: "주요 지수 · 금리 · 환율 차트", en: "Major indices · rates · FX charts" },
+            "plan.general.g0.l3": { ko: "바이낸스 포지션 연동", en: "Binance position sync" },
+            "plan.general.g0.l4": { ko: "PC · 모바일 기기 지원", en: "PC · mobile device support" },
+            "plan.general.g0.l5": { ko: "미결제약정 · 호가 · 청산 데이터", en: "Open interest · order book · liquidation data" },
+            "plan.general.g1": { ko: "Crypto Detector", en: "Crypto Detector" },
+            "plan.general.g1.l0": { ko: "급등락 종목을 잡아내는 초정밀 시세 감지", en: "Precision detection of sharp price moves" },
+            "plan.general.g1.l1": { ko: "조건검색 · 종목 포착 음성 알림", en: "Condition search · spoken detection alerts" },
+            "plan.general.g1.l2": { ko: "스크리너 · 옵션 · 마켓 데이터 대시보드", en: "Screener · options · market data dashboard" },
+            "plan.general.g1.l3": { ko: "모바일 기기 알림 지원", en: "Mobile device alerts" },
+            "plan.general.g2": { ko: "Pro", en: "Pro" },
+            "plan.general.g2.l0": { ko: "Order Toolkit · Trades · Order Book", en: "Order Toolkit · Trades · Order Book" },
+            "plan.general.tag": { ko: "커뮤니티 멤버 무료", en: "Free for community members" },
+            "plan.general.desc": { ko: "텔레그램 커뮤니티 멤버에게 제공되는 멀티 차트 터미널", en: "Multi-chart terminal for Telegram community members" },
+            "plan.essential.g0": { ko: "Crypto Detector", en: "Crypto Detector" },
+            "plan.essential.g0.l0": { ko: "급등락 종목을 잡아내는 초정밀 시세 감지", en: "Precision detection of sharp price moves" },
+            "plan.essential.g0.l1": { ko: "조건검색 · 내 매매 기준에 맞춘 필터링", en: "Condition search · filters built around your rules" },
+            "plan.essential.g0.l2": { ko: "종목 포착 음성 알림 (TTS)", en: "Spoken detection alerts (TTS)" },
+            "plan.essential.g0.l3": { ko: "뉴스 · 상장 알림", en: "News · listing alerts" },
+            "plan.essential.g0.l4": { ko: "모바일 기기 알림 지원", en: "Mobile device alerts" },
+            "plan.essential.g1": { ko: "통합 대시보드", en: "Unified Dashboard" },
+            "plan.essential.g1.l0": { ko: "스크리너 · 옵션 · 마켓 데이터", en: "Screener · options · market data" },
+            "plan.essential.g2": { ko: "Terminal", en: "Terminal" },
+            "plan.essential.g2.l0": { ko: "멀티 차트 · 무제한 드로잉 · 인디케이터", en: "Multi-chart · unlimited drawings · indicators" },
+            "plan.essential.g2.l1": { ko: "바이낸스 포지션 연동", en: "Binance position sync" },
+            "plan.essential.g2.l2": { ko: "PC · 모바일 기기 지원", en: "PC · mobile device support" },
+            "plan.essential.g2.l3": { ko: "미결제약정 · 호가 · 청산 데이터", en: "Open interest · order book · liquidation data" },
+            "plan.essential.g3": { ko: "Binance Manager", en: "Binance Manager" },
+            "plan.essential.g3.l0": { ko: "바이낸스 웹 전용 간편 주문 익스텐션", en: "Quick-order extension for Binance web" },
+            "plan.essential.g3.l1": { ko: "실시간 차트 · 매매일지", en: "Real-time chart · trading journal" },
+            "plan.essential.g4": { ko: "Pro", en: "Pro" },
+            "plan.essential.g4.l0": { ko: "Order Toolkit · 독자 주문 알고리즘", en: "Order Toolkit · proprietary order algorithms" },
+            "plan.essential.g4.l1": { ko: "Trades · Order Book 필터링 알고리즘", en: "Trades · Order Book filtering algorithms" },
+            "plan.essential.tag": { ko: "Detector 중심 유틸리티", en: "Detector-centered utility" },
+            "plan.essential.desc": { ko: "시장을 놓치지 않는 감시 · 알림 · 차트 도구", en: "Monitoring, alerts and charts so you never miss the market" },
+            "plan.pro.g0": { ko: "Essential +", en: "Essential +" },
+            "plan.pro.g0.l0": { ko: "시세 감지 · 멀티 차트 · 간편주문 모두 포함", en: "Detection · multi-chart · quick orders included" },
+            "plan.pro.g1": { ko: "Order Toolkit", en: "Order Toolkit" },
+            "plan.pro.g1.l0": { ko: "BBO EXTREME · 극한의 평단 세팅을 위한 독자 알고리즘", en: "BBO EXTREME · proprietary algorithm for sharp entry pricing" },
+            "plan.pro.g1.l1": { ko: "고빈도 환경 대응 주문 알고리즘", en: "Order algorithms built for high-frequency markets" },
+            "plan.pro.g1.l2": { ko: "원웨이 · 헤지 모드 다양한 주문 편의 기능", en: "Order conveniences for one-way and hedge mode" },
+            "plan.pro.g1.l3": { ko: "단축키 주문 지원", en: "Hotkey orders" },
+            "plan.pro.g2": { ko: "Trades · Order Book", en: "Trades · Order Book" },
+            "plan.pro.g2.l0": { ko: "리얼타임 데이터 실전 판단용 필터링 알고리즘", en: "Real-time data filtering for live decisions" },
+            "plan.pro.g3": { ko: "통합 대시보드 +", en: "Unified Dashboard +" },
+            "plan.pro.g3.l0": { ko: "종목 리스트 · 시세 · 차트 트레이드 화면", en: "Trade view: symbol list · quotes · chart" },
+            "plan.pro.g3.l1": { ko: "기간별 손익 · 수수료 · 일별 누적 성과", en: "PnL · fees · daily and cumulative results by period" },
+            "plan.pro.g3.l2": { ko: "포지션별 진입 · 청산 내역과 차트 체결 위치", en: "Entries and exits per position, with fills on the chart" },
+            "plan.pro.g3.l3": { ko: "USDT 원클릭 Earn · 자금 이동", en: "One-click USDT Earn · fund transfers" },
+            "plan.pro.g4": { ko: "Performance", en: "Performance" },
+            "plan.pro.g4.l0": { ko: "최저 지연 · 안정성 중심 설계", en: "Built for minimal latency and stability" },
+            "plan.pro.tag": { ko: "통합 트레이딩 대시보드", en: "Unified trading dashboard" },
+            "plan.pro.desc": { ko: "모든 기능을 포함한 리얼타임 · 안정성 지향 프로 트레이더용 대시보드", en: "A real-time, stability-first dashboard for pro traders, with every feature included" },
+            "plan.title": { ko: "모든 플랜 탐색", en: "Explore all plans" },
+            "plan.start": { ko: "시작하기", en: "Get started" },
+            "plan.term.1": { ko: "1개월", en: "1 month" },
+            "plan.term.3": { ko: "3개월", en: "3 months" },
+            "plan.term.12": { ko: "12개월", en: "12 months" },
+            "plan.term.save": { ko: "최대 31% 절약", en: "Save up to 31%" },
 
             // Footer
             "footer.copy": { ko: "부평구금융인", en: "부평구금융인" },
@@ -6505,7 +6546,58 @@
             if (input && translations['header.search']) {
                 input.placeholder = translations['header.search'][currentLang];
             }
+            renderPlanPrices();
         }
+
+        // Plans page: prices follow the term switch (1 / 3 / 12 months, Lifetime for Pro only).
+        const PLAN_PRICES = {
+            essential: { 1: [30, null], 3: [75, 90], 12: [250, 360] },
+            pro: { 1: [45, null], 3: [110, 135], 12: [400, 540], life: 1000 }
+        };
+        let planTerm = 12;
+
+        function renderPlanPrices() {
+            const ko = currentLang === 'ko';
+            document.querySelectorAll('[data-plan-term]').forEach(btn => {
+                const on = btn.dataset.planTerm === String(planTerm);
+                const life = btn.dataset.planTerm === 'life';
+                btn.classList.toggle('bg-white/15', on && !life);
+                btn.classList.toggle('text-white', on && !life);
+                btn.classList.toggle('bg-brand/15', on && life);
+                btn.classList.toggle('text-brand', on && life);
+                btn.classList.toggle('text-gray-400', !on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-plan-price]').forEach(box => {
+                const prices = PLAN_PRICES[box.dataset.planPrice];
+                if (!prices) {
+                    box.innerHTML = `<div class="text-4xl font-extrabold text-white tracking-tight">${ko ? '무료' : 'Free'}</div>`
+                        + `<p class="text-xs text-gray-500 !mt-2 !mb-0">${ko ? '커뮤니티에 있는 동안 유지' : 'While you stay in the community'}</p>`;
+                    return;
+                }
+                if (planTerm === 'life') {
+                    box.innerHTML = prices.life
+                        ? `<div class="flex items-baseline gap-2"><span class="text-4xl font-extrabold text-brand tracking-tight font-mono">${prices.life.toLocaleString('en-US')}</span><span class="text-sm text-gray-400">USDT / Lifetime</span></div>`
+                            + `<p class="text-xs text-gray-500 !mt-2 !mb-0">${ko ? '한 번 결제로 기간 제한 없이' : 'One payment, no time limit'}</p>`
+                        : `<div class="text-4xl font-extrabold text-gray-600 tracking-tight">—</div>`
+                            + `<p class="text-xs text-gray-500 !mt-2 !mb-0">${ko ? 'Lifetime은 Pro 전용입니다' : 'Lifetime is Pro only'}</p>`;
+                    return;
+                }
+                const [amount, before] = prices[planTerm];
+                const monthly = String(Math.round(amount / planTerm * 10) / 10);
+                const unit = ko ? `USDT / ${planTerm}개월` : `USDT / ${planTerm} mo`;
+                const note = planTerm === 1 ? '' : (ko ? `월 ${monthly} USDT` : `${monthly} USDT / mo`);
+                box.innerHTML = `<div class="flex items-baseline gap-2"><span class="text-4xl font-extrabold text-white tracking-tight font-mono">${amount}</span><span class="text-sm text-gray-400">${unit}</span></div>`
+                    + `<p class="text-xs text-gray-500 !mt-2 !mb-0">${before ? `<span class="line-through mr-1.5">${before} USDT</span>` : ''}${note || '&nbsp;'}</p>`;
+            });
+        }
+
+        document.querySelectorAll('[data-plan-term]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                planTerm = btn.dataset.planTerm === 'life' ? 'life' : Number(btn.dataset.planTerm);
+                renderPlanPrices();
+            });
+        });
 
         applyLanguage(resolveInitialLanguage());
     </script>
@@ -6653,7 +6745,7 @@
 
                     // [Fix] TOC가 필요한 섹션인지 확인 후 생성
                     // Home(home)과 Links는 목차 생성 제외
-                    if (sectionId !== 'home' && sectionId !== 'links') {
+                    if (sectionId !== 'home' && sectionId !== 'links' && sectionId !== 'sponsorship') {
                         buildTOC(sec);
                     }
                 } else {
@@ -7065,7 +7157,7 @@
                 }
             },
             detector: {
-                label: 'Crypto Detector Lite',
+                label: 'Essential',
                 terms: {
                     '1': { label: '1개월', amount: 30 },
                     '3': { label: '3개월', amount: 75 },
@@ -7073,7 +7165,7 @@
                 }
             },
             all: {
-                label: 'All-in-One Toolkit',
+                label: 'Pro',
                 terms: {
                     '1': { label: '1개월', amount: 45 },
                     '3': { label: '3개월', amount: 110 },
