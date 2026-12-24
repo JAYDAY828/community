@@ -4862,7 +4862,7 @@
                         </div>
                         <div class="px-5 py-4 border-b sm:border-b-0 sm:border-r border-white/10">
                             <p class="text-[10px] text-gray-500 mb-1">SUBSCRIPTION</p>
-                            <p id="member-profile-subscription" class="text-sm font-bold text-white uppercase">-</p>
+                            <p id="member-profile-subscription" class="text-sm font-bold text-white uppercase break-words">-</p>
                             <p id="member-profile-extensions" class="hidden mt-1 text-[11px] text-gray-400"></p>
                         </div>
                         <div class="px-5 py-4">
@@ -7232,6 +7232,13 @@
             return request.plan === 'extension' && EXTENSION_SHORT[request.extensions] ? `${label} (${EXTENSION_SHORT[request.extensions]})` : label;
         };
 
+        // An extension added to a plan that still runs keeps that plan's end date; only a new one has no end.
+        const requestPeriodLabel = request => {
+            if (request.months !== 0) return `${request.months}개월`;
+            const end = String(request.baselineExpiration || '').replace(/\D/g, ''), asked = String(request.requestedAt || '').replace(/\D/g, '').slice(0, 8);
+            return request.plan === 'extension' && end.length === 8 && end >= asked ? '기간 그대로' : '무제한';
+        };
+
         // A member with one extension who can still ask for the other, and has not done so yet.
         function canAddExtension(profile) {
             const latest = profile.latestRequest;
@@ -7688,11 +7695,12 @@
             renderMemberGeneral(profile);
             document.getElementById('member-profile-username').textContent = profile.username || '-';
             document.getElementById('member-profile-grade').textContent = profile.grade || 'NONE';
-            document.getElementById('member-profile-subscription').textContent = profile.subscription || 'NONE';
+            // Several plans get room to break into a second line; the sheet has them joined by a bare comma.
+            document.getElementById('member-profile-subscription').textContent = (profile.subscription || 'NONE').split(',').join(', ');
             document.getElementById('member-profile-expiration').textContent = memberExpirationLabel(profile.expiration);
             const heldExtensions = profile.extensions || [];
             const extensionsLine = document.getElementById('member-profile-extensions');
-            extensionsLine.textContent = EXTENSION_NAMES[extensionChoice(heldExtensions)] || '';
+            extensionsLine.textContent = heldExtensions.length > 1 ? EXTENSION_SHORT.all : EXTENSION_NAMES[heldExtensions[0]] || '';
             extensionsLine.classList.toggle('hidden', !heldExtensions.length || profile.grade === 'admin');
 
             const statusLabels = {
@@ -7917,7 +7925,7 @@
                 title.className = 'text-sm font-bold text-white truncate';
                 title.textContent = request.username || '-';
                 const plan = requestPlanLabel(request);
-                const period = request.months === 0 ? '무제한' : `${request.months}개월`;
+                const period = requestPeriodLabel(request);
                 const detail = document.createElement('p');
                 detail.className = 'mt-1 text-[11px] text-gray-500';
                 detail.textContent = `${request.type.toUpperCase()} · ${plan} · ${period} · ${Number(request.amount || 0) === 0 ? '무료' : `${request.amount} USDT`}`;
@@ -7970,7 +7978,7 @@
                 payment.className = 'mt-1 text-xs text-brand';
                 const verified = request.paymentStatus === 'VERIFIED' && Number(request.matchedAmount) > 0;
                 const amount = verified ? `${request.matchedAmount} USDT` : Number(request.amount) === 0 ? '무료 이용권' : `신청 금액 ${request.amount} USDT · 입금 미확인`;
-                payment.textContent = `${request.months === 0 ? '무제한' : `${request.months}개월`} · ${verified ? '결제 ' : ''}${amount}`;
+                payment.textContent = `${requestPeriodLabel(request)} · ${verified ? '결제 ' : ''}${amount}`;
                 item.querySelector('div').after(payment);
                 item.querySelector('p.text-gray-600').textContent = request.completedAt || '-';
                 if (request.submittedTxid) {
@@ -8048,7 +8056,7 @@
             if (!request) return;
             memberState.selectedAdminRequest = request;
             const plan = requestPlanLabel(request);
-            const period = request.months === 0 ? '무제한' : `${request.months}개월`;
+            const period = requestPeriodLabel(request);
             document.getElementById('member-admin-request-id').value = request.id;
             // What the account may use after this approval: preset to what was asked for, the operator decides.
             const extensionsRow = document.getElementById('member-admin-extensions-row');
