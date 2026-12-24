@@ -2933,6 +2933,18 @@
                         </ol>
                         <a href="https://youtu.be/VS_cTJY7ZXI" rel="noopener noreferrer" class="text-brand" data-i18n="ext.video.title">실행 영상 보기</a>
                     </details>
+                    <details class="bm-setup liquid-card guide-glass-accent guide-glass-neutral rounded-xl border p-4" id="ext-upbit">
+                        <summary data-i18n="ext.upbit.title">Upbit Manager 신청과 설치 안내</summary>
+                        <p class="text-sm text-gray-400 !mt-3 !mb-0 leading-relaxed" data-i18n="ext.upbit.intro">업비트 거래 화면에 수량 주문 패널, 호가에서 바로 주문하는 버튼, 단축키와 넓은 화면 배치를 추가하는 Chrome 확장 프로그램입니다. 가로 1920 화면에서는 브라우저 배율 90%를 권장합니다.</p>
+                        <ol>
+                            <li data-i18n="ext.upbit.apply">마이페이지의 플랜 신청 또는 플랜 관리에서 Extension을 고르고 <strong>Upbit Manager</strong>를 신청합니다. 운영자가 승인한 계정에서만 사용할 수 있습니다.</li>
+                            <li data-i18n="ext.upbit.launcher">승인된 뒤 Trading API Launcher(v5.7 이상)에서 업데이트를 실행하면 확장 폴더를 내려받습니다.</li>
+                            <li><code>chrome://extensions</code> — <span data-i18n="ext.upbit.chrome">에서 개발자 모드를 켜고</span> <code>extensions/upbit-manager</code> <span data-i18n="ext.upbit.folder">폴더를 선택해 로드합니다.</span></li>
+                            <li data-i18n="ext.upbit.login">업비트 화면을 새로고침하고, 확장 팝업에 시리얼 키를 입력해 로그인합니다.</li>
+                            <li data-i18n="ext.upbit.key">업비트에서 본인 계정의 Open API 키를 만듭니다. <strong>자산조회·주문조회·주문하기</strong>만 켜고 <strong>출금은 켜지 마세요</strong>. 허용 IP에는 사용하는 PC의 인터넷 IP를 넣습니다.</li>
+                            <li data-i18n="ext.upbit.live">팝업의 톱니바퀴에서 API 키를 등록합니다. 처음에는 테스트 모드이며, <strong>Live Orders</strong>를 켠 뒤부터 실제 주문이 나갑니다.</li>
+                        </ol>
+                    </details>
                     </div>
                 </div>
             </section>
@@ -4851,6 +4863,7 @@
                         <div class="px-5 py-4 border-b sm:border-b-0 sm:border-r border-white/10">
                             <p class="text-[10px] text-gray-500 mb-1">SUBSCRIPTION</p>
                             <p id="member-profile-subscription" class="text-sm font-bold text-white uppercase">-</p>
+                            <p id="member-profile-extensions" class="hidden mt-1 text-[11px] text-gray-400"></p>
                         </div>
                         <div class="px-5 py-4">
                             <p class="text-[10px] text-gray-500 mb-1">EXPIRATION</p>
@@ -4924,6 +4937,16 @@
                                         <p id="member-admin-payment-summary" class="mt-2 text-[11px] text-gray-500 break-all">-</p>
                                     </div>
                                     <input id="member-admin-request-id" type="hidden">
+                                    <div id="member-admin-extensions-row" class="hidden">
+                                        <label for="member-admin-extensions" class="block text-xs font-bold text-gray-400 mb-2">승인할 확장 프로그램</label>
+                                        <select id="member-admin-extensions"
+                                            class="w-full h-11 px-3 bg-[#0b0e11] border border-gray-700 rounded-md text-sm text-white focus:outline-none focus:border-brand">
+                                            <option value="binance">Binance Manager</option>
+                                            <option value="upbit">Upbit Manager</option>
+                                            <option value="all">둘 다 사용</option>
+                                        </select>
+                                        <p id="member-admin-extensions-note" class="mt-2 text-[11px] text-gray-500"></p>
+                                    </div>
                                     <div>
                                         <label for="member-admin-serial" class="block text-xs font-bold text-gray-400 mb-2">관리자 시리얼 재확인</label>
                                         <input id="member-admin-serial" type="password" autocomplete="current-password" required
@@ -5003,13 +5026,22 @@
                                         </div>
                                         <div>
                                             <label for="member-admin-user-subscription" class="block text-xs font-bold text-gray-400 mb-2">권한</label>
-                                            <select id="member-admin-user-subscription"
+                                            <select id="member-admin-user-subscription" onchange="syncAdminUserExtensions()"
                                                 class="w-full h-11 px-3 bg-[#0b0e11] border border-gray-700 rounded-md text-sm text-white focus:outline-none focus:border-brand">
                                                 <option value="">NONE</option>
                                                 <option value="detector">DETECTOR</option>
                                                 <option value="extension">EXTENSION</option>
                                                 <option value="detector,extension">DETECTOR + EXTENSION</option>
                                                 <option value="all">ALL</option>
+                                            </select>
+                                        </div>
+                                        <div id="member-admin-user-extensions-row" class="hidden sm:col-span-2">
+                                            <label for="member-admin-user-extensions" class="block text-xs font-bold text-gray-400 mb-2">확장 프로그램</label>
+                                            <select id="member-admin-user-extensions"
+                                                class="w-full h-11 px-3 bg-[#0b0e11] border border-gray-700 rounded-md text-sm text-white focus:outline-none focus:border-brand">
+                                                <option value="binance">Binance Manager</option>
+                                                <option value="upbit">Upbit Manager</option>
+                                                <option value="all">둘 다 사용</option>
                                             </select>
                                         </div>
                                     </div>
@@ -5124,6 +5156,11 @@
                                     <select id="member-term" onchange="updateMemberPrice()"
                                         class="w-full h-11 px-3 bg-[#0b0e11] border border-gray-700 rounded-md text-sm text-white focus:outline-none focus:border-brand"></select>
                                 </div>
+                                <fieldset id="member-extensions-row" class="hidden sm:col-span-2 min-w-0">
+                                    <legend class="block text-xs font-bold text-gray-400 mb-2">확장 프로그램</legend>
+                                    <div id="member-extensions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                                    <p class="mt-2 text-[11px] text-gray-500 leading-relaxed">운영자가 승인하면 런처가 이용 중인 확장 프로그램만 설치합니다.</p>
+                                </fieldset>
                             </div>
                             <div class="flex items-center justify-between px-4 py-3 bg-black/30 border border-white/10 rounded-md">
                                 <span class="text-xs text-gray-400">이용 금액</span>
@@ -6049,6 +6086,15 @@
             "ext.install.step3.body": { ko: "폴더를 선택해 로드합니다.", en: "folder and load it." },
             "ext.install.step4.title": { ko: "Binance 화면 새로고침", en: "Refresh Binance" },
             "ext.install.step4.body": { ko: "Binance Futures 탭을 새로고침하고 확장 팝업에서 시리얼 인증 상태를 확인합니다.", en: "Refresh the Binance Futures tab and confirm the serial authentication status in the extension popup." },
+            "ext.upbit.title": { ko: "Upbit Manager 신청과 설치 안내", en: "Upbit Manager: apply and install" },
+            "ext.upbit.intro": { ko: "업비트 거래 화면에 수량 주문 패널, 호가에서 바로 주문하는 버튼, 단축키와 넓은 화면 배치를 추가하는 Chrome 확장 프로그램입니다. 가로 1920 화면에서는 브라우저 배율 90%를 권장합니다.", en: "A Chrome extension that adds an order panel by quantity, order buttons in the order book, shortcuts and a wider layout to Upbit's trading page. On a 1920-wide screen, 90% browser zoom is recommended." },
+            "ext.upbit.apply": { ko: "마이페이지의 플랜 신청 또는 플랜 관리에서 Extension을 고르고 <strong>Upbit Manager</strong>를 신청합니다. 운영자가 승인한 계정에서만 사용할 수 있습니다.", en: "On My Page, choose the Extension plan (new plan or plan management) and apply for <strong>Upbit Manager</strong>. It works only on accounts the operator has approved." },
+            "ext.upbit.launcher": { ko: "승인된 뒤 Trading API Launcher(v5.7 이상)에서 업데이트를 실행하면 확장 폴더를 내려받습니다.", en: "After approval, run the update in Trading API Launcher (v5.7 or later) to download the extension folder." },
+            "ext.upbit.chrome": { ko: "에서 개발자 모드를 켜고", en: "turn on Developer mode, then choose the" },
+            "ext.upbit.folder": { ko: "폴더를 선택해 로드합니다.", en: "folder and load it." },
+            "ext.upbit.login": { ko: "업비트 화면을 새로고침하고, 확장 팝업에 시리얼 키를 입력해 로그인합니다.", en: "Refresh Upbit, then enter your serial key in the extension popup to log in." },
+            "ext.upbit.key": { ko: "업비트에서 본인 계정의 Open API 키를 만듭니다. <strong>자산조회·주문조회·주문하기</strong>만 켜고 <strong>출금은 켜지 마세요</strong>. 허용 IP에는 사용하는 PC의 인터넷 IP를 넣습니다.", en: "Create an Open API key in your own Upbit account. Turn on only <strong>asset inquiry, order inquiry and order placement</strong>, and <strong>leave withdrawal off</strong>. Enter this PC's internet IP as the allowed IP." },
+            "ext.upbit.live": { ko: "팝업의 톱니바퀴에서 API 키를 등록합니다. 처음에는 테스트 모드이며, <strong>Live Orders</strong>를 켠 뒤부터 실제 주문이 나갑니다.", en: "Register the key under the gear in the popup. It starts in test mode; real orders are sent only after you turn on <strong>Live Orders</strong>." },
             "ext.screens.title": { ko: "화면 구성", en: "Screen Layout" },
             "ext.lightning.screens.title": { ko: "PRO CHART 화면", en: "PRO CHART Screen" },
             "ext.order.screens.title": { ko: "주문 보조 화면", en: "Order Helper Screen" },
@@ -7175,6 +7221,24 @@
             }
         };
 
+        // Which Chrome extension an account uses (Member Manager v1.7.9). A script without it sends none of this, and the
+        // page then shows and does what it did before.
+        const EXTENSION_NAMES = { binance: 'Binance Manager', upbit: 'Upbit Manager', all: 'Binance Manager + Upbit Manager' };
+        const EXTENSION_SHORT = { binance: 'Binance', upbit: 'Upbit', all: 'Binance + Upbit' };
+        const extensionChoice = list => (list.length > 1 ? 'all' : list[0] || '');
+        // 'Extension (Upbit)' for a request that names one
+        const requestPlanLabel = request => {
+            const label = MEMBER_CATALOG[request.plan]?.label || request.plan;
+            return request.plan === 'extension' && EXTENSION_SHORT[request.extensions] ? `${label} (${EXTENSION_SHORT[request.extensions]})` : label;
+        };
+
+        // A member with one extension who can still ask for the other, and has not done so yet.
+        function canAddExtension(profile) {
+            const latest = profile.latestRequest;
+            const asked = latest?.plan === 'extension' && ['WAITING', 'PROCESSING'].includes(String(latest.status || '').toUpperCase());
+            return (profile.extensions || []).length > 0 && (profile.extensionChoices || []).length > 0 && !asked;
+        }
+
         const memberState = {
             profile: null,
             profileLoadedAt: 0,
@@ -7225,6 +7289,8 @@
             empty_user_id: '수정할 사용자를 찾을 수 없습니다.',
             download_not_allowed: '활성화된 이용 권한이 있어야 다운로드할 수 있습니다.',
             download_popup_blocked: '다운로드 창이 차단되었습니다. 이 사이트의 팝업을 허용한 후 다시 시도해주세요.',
+            invalid_extensions: '확장 프로그램 선택을 확인해주세요.',
+            extensions_unavailable: 'Upbit Manager 신청을 준비하고 있습니다. 잠시 뒤 다시 시도해주세요.',
             invalid_expiration: '만료일은 YYYY/MM/DD 또는 unlimited로 입력해주세요.',
             invalid_period: '신청 기간이 올바르지 않습니다.',
             invalid_plan: '선택한 플랜을 확인해주세요.',
@@ -7624,6 +7690,10 @@
             document.getElementById('member-profile-grade').textContent = profile.grade || 'NONE';
             document.getElementById('member-profile-subscription').textContent = profile.subscription || 'NONE';
             document.getElementById('member-profile-expiration').textContent = memberExpirationLabel(profile.expiration);
+            const heldExtensions = profile.extensions || [];
+            const extensionsLine = document.getElementById('member-profile-extensions');
+            extensionsLine.textContent = EXTENSION_NAMES[extensionChoice(heldExtensions)] || '';
+            extensionsLine.classList.toggle('hidden', !heldExtensions.length || profile.grade === 'admin');
 
             const statusLabels = {
                 active: 'ACTIVE',
@@ -7637,11 +7707,13 @@
                 ? 'border-green-800 text-green-300 bg-green-950/20'
                 : 'border-gray-700 text-gray-300 bg-black/20'}`;
 
+            // Also without a plan to renew (lifetime): the other extension is asked for in the same place.
+            const canManagePlan = profile.canRequestRenewal || canAddExtension(profile);
             const renewalButton = document.getElementById('member-renewal-button');
-            renewalButton.disabled = !profile.canRequestRenewal;
-            renewalButton.classList.toggle('opacity-40', !profile.canRequestRenewal);
-            renewalButton.classList.toggle('cursor-not-allowed', !profile.canRequestRenewal);
-            renewalButton.classList.toggle('hidden', !profile.canRequestRenewal);
+            renewalButton.disabled = !canManagePlan;
+            renewalButton.classList.toggle('opacity-40', !canManagePlan);
+            renewalButton.classList.toggle('cursor-not-allowed', !canManagePlan);
+            renewalButton.classList.toggle('hidden', !canManagePlan);
 
             const newSubscriptionButton = document.getElementById('member-new-subscription-button');
             const canRequestNew = (profile.subscriptions || []).length === 0;
@@ -7650,7 +7722,7 @@
             const downloadActions = document.getElementById('member-download-actions');
             downloadActions.classList.remove('hidden');
             downloadActions.classList.add('grid');
-            const visiblePlanActions = [canRequestNew, profile.canRequestRenewal].filter(Boolean).length;
+            const visiblePlanActions = [canRequestNew, canManagePlan].filter(Boolean).length;
             [newSubscriptionButton, renewalButton].forEach(button => {
                 button.classList.toggle('sm:col-span-2', visiblePlanActions === 1);
             });
@@ -7660,7 +7732,7 @@
             const paymentCheckForm = document.getElementById('member-payment-check-form');
             if (profile.latestRequest) {
                 requestPanel.classList.remove('hidden');
-                const planLabel = MEMBER_CATALOG[profile.latestRequest.plan]?.label || profile.latestRequest.plan;
+                const planLabel = requestPlanLabel(profile.latestRequest);
                 const requestAmount = Number(profile.latestRequest.amount || 0);
                 document.getElementById('member-request-summary').textContent = `${planLabel} · ${requestAmount === 0 ? '무료' : `${requestAmount} USDT`}`;
                 document.getElementById('member-request-badge').textContent = profile.latestRequest.status === 'APPLIED'
@@ -7844,7 +7916,7 @@
                 const title = document.createElement('p');
                 title.className = 'text-sm font-bold text-white truncate';
                 title.textContent = request.username || '-';
-                const plan = MEMBER_CATALOG[request.plan]?.label || request.plan;
+                const plan = requestPlanLabel(request);
                 const period = request.months === 0 ? '무제한' : `${request.months}개월`;
                 const detail = document.createElement('p');
                 detail.className = 'mt-1 text-[11px] text-gray-500';
@@ -7890,7 +7962,7 @@
             memberState.adminHistory.forEach(request => {
                 const item = document.createElement('div');
                 item.className = 'px-3 py-3 bg-black/15 border border-white/5 rounded-md';
-                const plan = MEMBER_CATALOG[request.plan]?.label || request.plan;
+                const plan = requestPlanLabel(request);
                 item.innerHTML = `<div class="flex justify-between gap-3 text-xs"><strong class="text-gray-300"></strong><span class="text-accent-green"></span></div><p class="mt-1 text-[10px] text-gray-600"></p>`;
                 item.querySelector('strong').textContent = `${request.username} · ${plan}`;
                 item.querySelector('span').textContent = request.approvalSource || 'APPLIED';
@@ -7975,9 +8047,19 @@
             const request = memberState.adminRequests.find(item => item.id === requestId);
             if (!request) return;
             memberState.selectedAdminRequest = request;
-            const plan = MEMBER_CATALOG[request.plan]?.label || request.plan;
+            const plan = requestPlanLabel(request);
             const period = request.months === 0 ? '무제한' : `${request.months}개월`;
             document.getElementById('member-admin-request-id').value = request.id;
+            // What the account may use after this approval: preset to what was asked for, the operator decides.
+            const extensionsRow = document.getElementById('member-admin-extensions-row');
+            extensionsRow.classList.toggle('hidden', !request.extensionsDefault);
+            if (request.extensionsDefault) {
+                document.getElementById('member-admin-extensions').value = request.extensionsDefault;
+                document.getElementById('member-admin-extensions-note').textContent = [
+                    `현재: ${EXTENSION_NAMES[request.extensionsCurrent] || '없음'}`,
+                    request.plan === 'extension' ? `신청 반영 후: ${EXTENSION_NAMES[request.extensionsDefault]}` : 'Essential·Pro에는 Binance Manager가 포함됩니다.'
+                ].join(' · ');
+            }
             document.getElementById('member-admin-approval-summary').textContent = `${request.username} · ${plan} · ${period} · ${Number(request.amount || 0) === 0 ? '무료' : `${request.amount} USDT`}`;
             document.getElementById('member-admin-payment-summary').textContent = request.amount > 0
                 ? `TXID: ${request.submittedTxid || '미제출'} · 상태: ${request.paymentStatus || 'TXID_PENDING'}${request.matchedAmount ? ` · ${request.matchedAmount} USDT` : ''}${request.paymentError ? ` · ${request.paymentError}` : ''}`
@@ -8024,17 +8106,21 @@
             const adminSerial = document.getElementById('member-admin-serial').value.trim();
             setMemberSubmitBusy('member-admin-approve-submit', true);
             try {
+                const shownExtensions = memberState.selectedAdminRequest?.extensionsDefault
+                    ? document.getElementById('member-admin-extensions').value : undefined;
                 const result = await memberApi('admin_approve_request', {
                     token: memberToken(),
                     requestId,
-                    adminSerial
+                    adminSerial,
+                    extensions: shownExtensions
                 });
                 if (!result.ok) throw new Error(result.error || 'server_error');
 
                 cancelAdminApproval();
                 setMemberMessage(
                     'profile',
-                    `${result.request.username}님의 이용기간을 ${result.request.expiration}까지 반영했습니다.`,
+                    `${result.request.username}님의 이용기간을 ${result.request.expiration}까지 반영했습니다.`
+                        + (EXTENSION_NAMES[result.request.extensions] ? ` 확장 프로그램: ${EXTENSION_NAMES[result.request.extensions]}` : ''),
                     'success'
                 );
                 await loadAdminRequests(true);
@@ -8206,7 +8292,10 @@
                 const gradeValue = String(user.grade || '').trim().toUpperCase();
                 for (const [label, value, kind] of [
                     ['등급', gradeValue || 'NONE', 'grade'],
-                    ['구독', plans.join(', ') || '권한 없음', 'subscription']
+                    ['구독', plans.join(', ') || '권한 없음', 'subscription'],
+                    // Binance Manager alone is the ordinary case and says nothing.
+                    ...(user.extensions && user.extensions !== 'binance' && plans.some(plan => ['ALL', 'EXTENSION'].includes(plan))
+                        ? [['확장', EXTENSION_SHORT[user.extensions].toUpperCase(), 'subscription']] : [])
                 ]) {
                     const field = document.createElement('span');
                     field.className = `member-user-field member-user-field--${kind}`;
@@ -8291,12 +8380,24 @@
             document.getElementById('member-admin-user-editor-title').textContent = user.username || '-';
             document.getElementById('member-admin-user-username').value = user.username || '';
             document.getElementById('member-admin-user-subscription').value = user.subscription || '';
+            document.getElementById('member-admin-user-extensions').value = user.extensions || 'binance';
+            syncAdminUserExtensions();
             initializeAdminExpirationEditor(user.expiration);
             document.getElementById('member-admin-user-memo').value = user.memo || '';
             document.getElementById('member-admin-user-serial').value = '';
             const editor = document.getElementById('member-admin-user-editor');
             editor.classList.remove('hidden');
             editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Only a plan with an extension has one to choose.
+        function adminUserExtensionsShown() {
+            const plans = document.getElementById('member-admin-user-subscription').value.split(',');
+            return Boolean(memberState.selectedAdminUser?.extensions) && (plans.includes('all') || plans.includes('extension'));
+        }
+
+        function syncAdminUserExtensions() {
+            document.getElementById('member-admin-user-extensions-row').classList.toggle('hidden', !adminUserExtensionsShown());
         }
 
         function cancelAdminUserEdit() {
@@ -8382,6 +8483,7 @@
                     revision: document.getElementById('member-admin-user-revision').value,
                     username: document.getElementById('member-admin-user-username').value.trim(),
                     subscription: document.getElementById('member-admin-user-subscription').value,
+                    extensions: adminUserExtensionsShown() ? document.getElementById('member-admin-user-extensions').value : undefined,
                     expiration: document.getElementById('member-admin-user-expiration').value.trim(),
                     memo: document.getElementById('member-admin-user-memo').value.trim(),
                     adminSerial: document.getElementById('member-admin-user-serial').value.trim()
@@ -8406,13 +8508,17 @@
             const subscriptions = profile.subscriptions || [];
             let planIds = [];
 
+            const addable = canAddExtension(profile);
             if (type === 'renewal') {
-                if (subscriptions.includes('all')) planIds = ['all', 'detector'];
+                if (!profile.canRequestRenewal) planIds = [];
+                else if (subscriptions.includes('all')) planIds = ['all', 'detector'];
                 else if (subscriptions.includes('detector')) planIds = ['detector', 'all'];
                 else if (subscriptions.includes('extension')) planIds = ['detector', 'all'];
                 const hasActiveExtension = profile.active
                     && (subscriptions.includes('extension') || subscriptions.includes('all'));
-                if (!hasActiveExtension) planIds.push('extension');
+                // Someone who came for the extension sees it first, with the one still missing; for the others it is last.
+                if (addable && subscriptions.join() === 'extension') planIds.unshift('extension');
+                else if (addable || !hasActiveExtension) planIds.push('extension');
             } else if (!subscriptions.length) {
                 planIds = Object.keys(MEMBER_CATALOG);
             }
@@ -8426,6 +8532,7 @@
 
             document.getElementById('member-subscription-type').value = type;
             document.getElementById('member-subscription-title').textContent = type === 'renewal' ? '플랜 관리' : '신규 플랜';
+            renderExtensionChoices(profile);
             planSelect.innerHTML = '';
             planIds.forEach(planId => {
                 const option = document.createElement('option');
@@ -8437,6 +8544,45 @@
             document.getElementById('member-payment-panel').classList.add('hidden');
             setMemberMessage('profile', '');
             updateMemberTerms();
+        }
+
+        // Both extensions with what the member has: one in use is marked and fixed, the missing ones can be ticked.
+        function renderExtensionChoices(profile) {
+            const held = profile.extensions || [], choices = profile.extensionChoices || [];
+            document.getElementById('member-extensions').replaceChildren(...(choices.length ? ['binance', 'upbit'] : []).map(id => {
+                const using = held.includes(id);
+                const card = document.createElement('label');
+                card.className = `flex items-center gap-3 min-h-[56px] px-3 py-2 border rounded-md ${using
+                    ? 'border-white/10 bg-black/20' : 'border-gray-700 bg-[#0b0e11] hover:border-gray-500 cursor-pointer'}`;
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.name = 'member-extension';
+                box.value = id;
+                box.checked = using || held.length > 0;
+                box.disabled = using;
+                box.className = 'h-4 w-4 shrink-0 accent-yellow-400 [color-scheme:dark]';
+                box.addEventListener('change', () => setMemberMessage('profile', ''));
+                const text = document.createElement('span');
+                text.className = 'min-w-0 flex-1';
+                const name = document.createElement('span');
+                name.className = 'block text-sm font-bold text-white';
+                name.textContent = EXTENSION_NAMES[id];
+                const place = document.createElement('span');
+                place.className = 'block text-[11px] text-gray-500';
+                place.textContent = { binance: '바이낸스 선물', upbit: '업비트' }[id];
+                const state = document.createElement('span');
+                state.className = `shrink-0 text-[11px] font-bold ${using ? 'text-green-300' : 'text-gray-400'}`;
+                state.textContent = using ? '이용 중' : held.length ? '추가 신청' : '';
+                text.append(name, place);
+                card.append(box, text, state);
+                return card;
+            }));
+        }
+
+        // What is asked for: the ticked ones the member does not have yet. undefined: the page offers no choice.
+        function chosenExtensions() {
+            if (!(memberState.profile?.extensionChoices || []).length) return undefined;
+            return extensionChoice([...document.querySelectorAll('#member-extensions input:checked:not(:disabled)')].map(box => box.value));
         }
 
         function closeSubscriptionForm() {
@@ -8453,6 +8599,8 @@
                 option.textContent = term.amount === 0 ? term.label : `${term.label} · ${term.amount} USDT`;
                 termSelect.appendChild(option);
             });
+            document.getElementById('member-extensions-row').classList.toggle('hidden',
+                planId !== 'extension' || !(memberState.profile?.extensionChoices || []).length);
             updateMemberPrice();
         }
 
@@ -8485,13 +8633,24 @@
 
         async function submitSubscriptionRequest(event) {
             event.preventDefault();
+            const plan = document.getElementById('member-plan').value;
+            const extensions = plan === 'extension' ? chosenExtensions() : undefined;
+            if (extensions === '') {
+                setMemberMessage('profile', '사용할 확장 프로그램을 하나 이상 선택해주세요.');
+                return;
+            }
+            const latest = memberState.profile?.latestRequest;
+            // Only the newest request is kept. One that waits for a payment must not vanish behind a free one unnoticed.
+            if (plan === 'extension' && latest?.status === 'WAITING' && Number(latest.amount || 0) > 0
+                && !confirm(`입금 확인을 기다리는 ${requestPlanLabel(latest)} 신청이 있습니다.\n계속하면 그 신청은 취소됩니다. 이미 입금하셨다면 먼저 TXID로 입금 확인을 마쳐 주세요.\n\n계속할까요?`)) return;
             setMemberSubmitBusy('member-subscription-submit', true);
             try {
                 const result = await memberApi('create_subscription_request', {
                     token: memberToken(),
                     type: document.getElementById('member-subscription-type').value,
-                    plan: document.getElementById('member-plan').value,
-                    term: document.getElementById('member-term').value
+                    plan,
+                    term: document.getElementById('member-term').value,
+                    extensions
                 });
                 if (!result.ok) throw new Error(result.error || 'server_error');
 
