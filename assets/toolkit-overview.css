@@ -169,3 +169,18 @@
 .ws-dl dd { margin: 0; color: #9ca3af; line-height: 1.65; }
 @media (max-width: 900px) { .ws-grid-2, .ws-menu-layout { grid-template-columns: 1fr; } .ws-figure--menu { max-width: 360px; } }
 @media (max-width: 640px) { .ws-table td[rowspan], .ws-table td:nth-last-child(2) { white-space: normal; } }
+/* Plans page: column hover (soft light, top line, price lift); Pro in brand yellow. */
+.plan-term:hover { color: #fff; }
+.plan-term--life:hover { color: #FCD535; }
+.plan-col { transition: background-color .25s ease; }
+.plan-col::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+.plan-col.is-pro::before { background: linear-gradient(90deg, transparent, #FCD535, transparent); }
+.plan-col:hover { background-color: rgba(255,255,255,.03); }
+.plan-col.is-pro:hover { background-color: rgba(252,213,53,.075); }
+.plan-col:hover::before { opacity: 1; }
+.plan-col .plan-price { transition: transform .25s ease; }
+.plan-col:hover .plan-price { transform: translateY(-3px); }
+.plan-col li .fa-check { transition: color .2s ease; }
+.plan-col:hover li .fa-check { color: #fff; }
+.plan-col.is-pro:hover li .fa-check { color: #FCD535; }
+@media (prefers-reduced-motion: reduce) { .plan-col, .plan-col::before, .plan-col .plan-price, .plan-col li .fa-check { transition: none; } .plan-col:hover .plan-price { transform: none; } }
