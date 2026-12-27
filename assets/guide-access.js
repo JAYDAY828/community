@@ -12,11 +12,17 @@
         workspace: ['detector', 'all'],
         trades: ['all'],
         orderbook: ['all'],
-        extensions: ['extension', 'all']
+        extensions: ['extension', 'all'],
+        // Every logged-in member, with or without a plan: community members use the Terminal free of charge.
+        terminal: ['member']
     });
 
     function isProtected(id) {
         return Object.prototype.hasOwnProperty.call(sections, id);
+    }
+
+    function membersOnly(id) {
+        return isProtected(id) && sections[id].includes('member');
     }
 
     function normalize(value) {
@@ -25,6 +31,7 @@
 
     function canView(id, profile, authenticated) {
         if (!isProtected(id)) return true;
+        if (membersOnly(id)) return Boolean(authenticated && profile);
         if (!authenticated || !profile || profile.active !== true || normalize(profile.status) !== 'active') return false;
         if (normalize(profile.grade) === 'admin') return true;
         // Prefer the explicit entitlement list, including an explicitly empty list.
@@ -35,7 +42,7 @@
         return plans.some(plan => sections[id].includes(normalize(plan)));
     }
 
-    const policy = Object.freeze({ isProtected, canView, sections });
+    const policy = Object.freeze({ isProtected, membersOnly, canView, sections });
     if (typeof module !== 'undefined' && module.exports) module.exports = policy;
     root.ToolkitGuidePolicy = policy;
 })(globalThis);
@@ -46,7 +53,8 @@ if (typeof document !== 'undefined') {
     const GUIDE_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
     const guideAccessState = { verified: false, profile: null, verifiedAt: 0, token: '', pending: '', request: null, requestToken: '', generation: 0 };
 
-    function cacheUsable() {
+    // The login is known and fresh; whether the plan still runs is cacheUsable's question.
+    function sessionUsable() {
         const age = Date.now() - guideAccessState.verifiedAt;
         const token = memberToken();
         if (!guideAccessState.verified || !token || token !== guideAccessState.token
@@ -56,6 +64,11 @@ if (typeof document !== 'undefined') {
             const payload = JSON.parse(atob(token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')));
             if (Number.isFinite(payload.exp) && Date.now() >= payload.exp * 1000) return false;
         } catch (_) { /* Unknown token formats still require server verification and the short cache bound. */ }
+        return true;
+    }
+
+    function cacheUsable() {
+        if (!sessionUsable()) return false;
         const expiration = String(guideAccessState.profile?.expiration || '').trim();
         const match = expiration.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
         if (match) {
@@ -71,12 +84,12 @@ if (typeof document !== 'undefined') {
             if (!saved || saved.token !== memberToken()) return;
             Object.assign(guideAccessState, { verified: true, token: saved.token,
                 profile: saved.profile, verifiedAt: saved.verifiedAt });
-            if (!cacheUsable()) guideAccessState.verified = false;
+            if (!sessionUsable()) guideAccessState.verified = false;
         } catch (_) { /* Storage is optional; server verification remains available. */ }
     }
 
     window.canViewToolkitGuide = function (id) {
-        return !ToolkitGuidePolicy.isProtected(id) || (cacheUsable()
+        return !ToolkitGuidePolicy.isProtected(id) || ((ToolkitGuidePolicy.membersOnly(id) ? sessionUsable() : cacheUsable())
             && ToolkitGuidePolicy.canView(id, guideAccessState.profile, Boolean(memberToken())));
     };
 
@@ -172,7 +185,7 @@ if (typeof document !== 'undefined') {
                 if (isCurrent()) {
                     if (['invalid_session', 'account_not_found'].includes(error.message)) {
                         resetToolkitGuideAccess();
-                    } else if (!cacheUsable()) {
+                    } else if (!sessionUsable()) {
                         guideAccessState.verified = false;
                     }
                     refreshToolkitGuideUI();

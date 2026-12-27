@@ -45,11 +45,6 @@
 .overview-crop img { height: 100%; object-fit: cover; object-position: 50% 48%; }
 .overview-crop--orders img { object-position: 50% 80%; }
 .overview-crop--trades img { object-position: top; }
-/* Hide desktop slivers captured outside the application windows. */
-.overview-shot img[src$="/detector.png"],
-.overview-shot img[src$="/order-toolkit.png"],
-.overview-shot img[src$="/order-book.png"],
-.overview-shot img[src$="/trades.png"] { transform: scale(1.035); }
 .overview-media-pair .overview-crop { height: 275px; }
 .overview-foot { border-top: 1px solid rgba(255,255,255,.09); padding: 30px 0 15px; }
 .overview-foot p { max-width: 700px; }
@@ -184,3 +179,27 @@
 .plan-col:hover li .fa-check { color: #fff; }
 .plan-col.is-pro:hover li .fa-check { color: #FCD535; }
 @media (prefers-reduced-motion: reduce) { .plan-col, .plan-col::before, .plan-col .plan-price, .plan-col li .fa-check { transition: none; } .plan-col:hover .plan-price { transform: none; } }
+/* Intro v7.1.9: strengths, the terminal's wide block with a phone over the desktop picture, two extensions in one block. */
+.toolkit-overview .overview-strengths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 36px; padding: 0; list-style: none; }
+.toolkit-overview .overview-strengths li { padding: 16px 0 0; border-top: 1px solid rgba(255,255,255,.16); }
+.toolkit-overview .overview-strengths strong { display: block; margin: 0 0 6px; color: #e8ecf0; font-size: 15px; line-height: 1.5; font-weight: 600; }
+.toolkit-overview .overview-strengths p { margin: 0; font-size: 13px; line-height: 1.7; }
+.overview-product--wide { grid-template-columns: 1fr; gap: 28px; }
+.overview-duo { position: relative; padding: 0 4% 5% 0; }
+.overview-duo .overview-phone { position: absolute; right: 0; bottom: 0; width: 19%; border-color: rgba(255,255,255,.2); border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,.6); }
+.toolkit-overview .overview-note { margin: 16px 0 0; font-size: 13px; line-height: 1.7; color: #98a2ae; }
+.toolkit-overview .overview-soon { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: #98a2ae; }
+.overview-soon b { color: #dce1e8; font-weight: 600; }
+.overview-badge { display: inline-block; margin: 0 8px; padding: 0 6px; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #aab3bf; font-size: 11px; line-height: 18px; white-space: nowrap; }
+.overview-crop--notes img { object-position: top; }
+@media (min-width: 1001px) { .overview-product--wide > div:first-child { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); column-gap: 32px; } .overview-product--wide > div:first-child > * { grid-column: 1; } .overview-product--wide > div:first-child > ul { grid-column: 2; grid-row: 1 / span 6; margin-top: 26px; } }
+@media (max-width: 1000px) { .toolkit-overview .overview-strengths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .toolkit-overview .overview-strengths { grid-template-columns: 1fr; gap: 14px; } .overview-duo { padding: 0 0 22% 0; } .overview-duo .overview-phone { width: 30%; right: 4%; border-radius: 10px; } }
+.toolkit-overview h1 { text-wrap: balance; }
+.overview-product .overview-actions > button.overview-text-link, .overview-foot .overview-actions > button.overview-text-link { padding-inline: 0; }
+#overview-toolkit .overview-actions { gap: 4px 24px; }
+#overview-toolkit .overview-actions > button.overview-text-link { padding-inline: 0; }
+.overview-crop--book img { object-position: 50% 58%; }
+.overview-duo--window { padding: 0 0 5% 4%; }
+.overview-duo--window .overview-phone { right: auto; left: 0; width: 17%; border-radius: 10px; }
+@media (max-width: 600px) { .overview-duo--window { padding: 0 0 22% 0; } .overview-duo--window .overview-phone { left: 4%; width: 28%; } }
