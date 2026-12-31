@@ -4907,7 +4907,7 @@
                                 minlength="8" maxlength="64" required oninput="showNewSerialState()"
                                 class="w-full h-11 px-3 bg-black/30 border border-gray-700 rounded-md text-sm font-mono tracking-wide text-white placeholder:font-sans placeholder:tracking-normal focus:outline-none focus:border-brand"
                                 placeholder="사용할 시리얼키를 입력하세요">
-                            <p id="member-register-serial-state" class="mt-2 text-xs text-gray-400" role="status">영문, 숫자 8자 이상</p>
+                            <p id="member-register-serial-state" class="mt-2 text-xs text-gray-400" role="status">영문, 숫자, 특수문자 8자 이상 (대소문자 구분)</p>
                             <p class="mt-1 text-xs text-gray-500">가입 후 로그인과 툴킷 인증에 사용하는 키입니다. 분실 시 재발급이 필요합니다.</p>
                         </div>
                         <div>
@@ -7526,7 +7526,7 @@
             invalid_txid: '올바른 TXID를 입력해주세요.',
             invalid_request_type: '플랜 신청 유형을 확인해주세요.',
             invalid_serial: '등록되지 않은 시리얼키입니다.',
-            invalid_serial_format: '시리얼키는 영문, 숫자, 밑줄(_), 하이픈(-)만 사용할 수 있습니다.',
+            invalid_serial_format: '시리얼키는 영문, 숫자, 특수문자만 사용할 수 있습니다. 공백과 한글은 사용할 수 없습니다.',
             serial_too_short: '시리얼키는 8자 이상 입력해 주세요.',
             invalid_session: '로그인 세션이 만료되었습니다. 다시 로그인해주세요.',
             invalid_username_format: '유저네임에는 한글, 영문, 숫자, 공백, 괄호, 밑줄 및 하이픈만 사용할 수 있습니다.',
@@ -7860,8 +7860,8 @@
 
         // The key somebody chooses at sign-up (Member Manager v1.8.3: 8 or more; the terminal's key window says the same).
         function newSerialState(serial) {
-            if (!serial) return ['', '영문, 숫자 8자 이상'];
-            if (!/^[A-Za-z0-9_-]+$/.test(serial)) return ['bad', '영문, 숫자, 밑줄(_), 하이픈(-)만 사용할 수 있습니다.'];
+            if (!serial) return ['', '영문, 숫자, 특수문자 8자 이상 (대소문자 구분)'];
+            if (!/^[!-~]+$/.test(serial)) return ['bad', '영문, 숫자, 특수문자만 사용할 수 있습니다. 공백과 한글은 사용할 수 없습니다.'];
             if (/^reset_/i.test(serial)) return ['bad', 'reset_으로 시작하는 키는 사용할 수 없습니다.'];
             if (serial.length < 8) return ['bad', '8자 이상 입력해 주세요.'];
             return ['ok', '사용 가능한 키입니다.'];
